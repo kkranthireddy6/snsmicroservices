@@ -17,34 +17,38 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                sh '''
-                    python3 -m pip install -r lambdaservice1/requirements.txt
-                    python3 -m pip install -r lambdaservice2/requirements.txt
+                bat '''
+                    python --version
+                    python -m pip --version
+
+                    python -m pip install pytest bandit
+
+                    python -m pip install -r lambdaservice1/requirements.txt
+                    python -m pip install -r lambdaservice2/requirements.txt
                 '''
             }
         }
 
         stage('Unit Testing') {
             steps {
-                sh '''
-                    python3 -m pytest lambdaservice1/tests/
-                    python3 -m pytest lambdaservice2/tests/
+                bat '''
+                    python -m pytest lambdaservice1/tests/
+                    python -m pytest lambdaservice2/tests/
                 '''
             }
         }
 
         stage('Security Scan') {
             steps {
-                sh '''
-                    python3 -m pip install bandit
-                    bandit -r lambdaservice1 lambdaservice2
+                bat '''
+                    python -m bandit -r lambdaservice1 lambdaservice2
                 '''
             }
         }
 
         stage('SAM Build') {
             steps {
-                sh 'sam build'
+                bat 'sam build'
             }
         }
 
@@ -54,12 +58,8 @@ pipeline {
                     [$class: 'AmazonWebServicesCredentialsBinding',
                      credentialsId: 'aws-jenkins-credentials']
                 ]) {
-                    sh '''
-                        sam deploy \
-                          --stack-name ${STACK_NAME} \
-                          --region ${AWS_REGION} \
-                          --capabilities CAPABILITY_IAM \
-                          --no-confirm-changeset
+                    bat '''
+                        sam deploy --stack-name %STACK_NAME% --region %AWS_REGION% --capabilities CAPABILITY_IAM --no-confirm-changeset
                     '''
                 }
             }
@@ -67,10 +67,14 @@ pipeline {
 
         stage('Verify Deployment') {
             steps {
-                sh '''
-                    aws lambda list-functions \
-                      --region ${AWS_REGION}
-                '''
+                withCredentials([
+                    [$class: 'AmazonWebServicesCredentialsBinding',
+                     credentialsId: 'aws-jenkins-credentials']
+                ]) {
+                    bat '''
+                        aws lambda list-functions --region %AWS_REGION%
+                    '''
+                }
             }
         }
     }
