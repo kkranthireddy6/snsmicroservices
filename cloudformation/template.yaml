@@ -1,0 +1,33 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: SNS Microservices Deployment
+
+Resources:
+
+  Service1:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: lambdaservice1
+      CodeUri: lambdaservice1/
+      Handler: lambda_function.lambda_handler
+      Runtime: python3.12
+      Timeout: 30
+      MemorySize: 256
+      AutoPublishAlias: live
+      DeploymentPreference:
+        Type: Canary10Percent10Minutes
+
+  Service2:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: lambdaservice2
+      CodeUri: lambdaservice2/
+      Handler: lambda_function.lambda_handler
+      Runtime: python3.12
+      Timeout: 30
+      MemorySize: 256
+      AutoPublishAlias: live
+      DeploymentPreference:
+        Type: Canary10Percent10Minutes
