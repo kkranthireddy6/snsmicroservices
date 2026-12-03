@@ -18,6 +18,7 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 bat '''
+                    where python
                     python --version
                     python -m pip --version
 
