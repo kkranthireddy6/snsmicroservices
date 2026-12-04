@@ -15,6 +15,16 @@ pipeline {
             }
         }
 
+        stage('Verify Python') {
+            steps {
+                bat '''
+                    where python
+                    python --version
+                    python -m pip --version
+                '''
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
                 bat '''
