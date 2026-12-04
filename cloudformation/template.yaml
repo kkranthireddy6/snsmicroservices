@@ -10,7 +10,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: lambdaservice1
-      CodeUri: lambdaservice1/
+      CodeUri: ../lambdaservice1/
       Handler: lambda_function.lambda_handler
       Runtime: python3.12
       Timeout: 30
@@ -23,7 +23,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: lambdaservice2
-      CodeUri: lambdaservice2/
+      CodeUri: ../lambdaservice2/
       Handler: lambda_function.lambda_handler
       Runtime: python3.12
       Timeout: 30

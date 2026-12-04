@@ -42,6 +42,9 @@ pipeline {
             steps {
                 bat '''
 					sam build --template-file cloudformation/template.yaml
+                    dir .aws-sam\\build
+                    dir .aws-sam\\build\\Service1
+                    dir .aws-sam\\build\\Service2
 				'''
             }
         }
