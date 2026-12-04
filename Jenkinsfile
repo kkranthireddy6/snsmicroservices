@@ -55,7 +55,6 @@ pipeline {
             }
         }
 
-
         stage('Cleanup ROLLBACK_FAILED Stack') {
             steps {
                 withCredentials([
@@ -104,13 +103,16 @@ pipeline {
 
                             echo Stack deleted successfully.
                         ) else (
-                            echo Stack is not ROLLBACK_FAILED.
-                            echo No cleanup required.
+                            echo Stack not found in ROLLBACK_FAILED status.
+                            echo Skipping cleanup. Pipeline will continue.
                         )
+
+                        del stack_status.txt
                     '''
                 }
             }
         }
+
 
 
         stage('Deploy to AWS') {
