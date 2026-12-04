@@ -55,6 +55,64 @@ pipeline {
             }
         }
 
+
+        stage('Cleanup ROLLBACK_FAILED Stack') {
+            steps {
+                withCredentials([
+                    [$class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: 'aws-jenkins-credentials']
+                ]) {
+                    bat '''
+                        @echo off
+                        echo Checking CloudFormation stack status...
+
+                        aws cloudformation list-stacks ^
+                            --stack-status-filter ROLLBACK_FAILED ^
+                            --region "%AWS_REGION%" ^
+                            --query "StackSummaries[?StackName=='%STACK_NAME%'].StackStatus" ^
+                            --output text > stack_status.txt
+
+                        if errorlevel 1 (
+                            echo ERROR: Unable to check CloudFormation stack status.
+                            exit /b 1
+                        )
+
+                        set /p STACK_STATUS=<stack_status.txt
+
+                        echo Current matching stack status: %STACK_STATUS%
+
+                        if /I "%STACK_STATUS%"=="ROLLBACK_FAILED" (
+                            echo Stack is ROLLBACK_FAILED.
+                            echo Deleting CloudFormation stack...
+
+                            aws cloudformation delete-stack ^
+                                --stack-name "%STACK_NAME%" ^
+                                --region "%AWS_REGION%"
+
+                            if errorlevel 1 exit /b 1
+
+                            echo Waiting for stack deletion to complete...
+
+                            aws cloudformation wait stack-delete-complete ^
+                                --stack-name "%STACK_NAME%" ^
+                                --region "%AWS_REGION%"
+
+                            if errorlevel 1 (
+                                echo ERROR: Stack deletion did not complete.
+                                exit /b 1
+                            )
+
+                            echo Stack deleted successfully.
+                        ) else (
+                            echo Stack is not ROLLBACK_FAILED.
+                            echo No cleanup required.
+                        )
+                    '''
+                }
+            }
+        }
+
+
         stage('Deploy to AWS') {
 			steps {
 				withCredentials([
