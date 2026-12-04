@@ -33,8 +33,8 @@ pipeline {
         stage('Unit Testing') {
             steps {
                 bat '''
-                    python -m pytest lambdaservice1/tests/
-                    python -m pytest lambdaservice2/tests/
+                    python -m pytest lambdaservice1/tests/lambda_function.py
+                    python -m pytest lambdaservice2/tests/lambda_function.py
                 '''
             }
         }
