@@ -40,22 +40,29 @@ pipeline {
 
         stage('SAM Build') {
             steps {
-                bat 'sam build'
+                bat '''
+					sam build --template-file cloudformation/template.yaml
+				'''
             }
         }
 
         stage('Deploy to AWS') {
-            steps {
-                withCredentials([
-                    [$class: 'AmazonWebServicesCredentialsBinding',
-                     credentialsId: 'aws-jenkins-credentials']
-                ]) {
-                    bat '''
-                        sam deploy --stack-name %STACK_NAME% --region %AWS_REGION% --capabilities CAPABILITY_IAM --no-confirm-changeset
-                    '''
-                }
-            }
-        }
+			steps {
+				withCredentials([
+					[$class: 'AmazonWebServicesCredentialsBinding',
+					 credentialsId: 'aws-jenkins-credentials']
+				]) {
+					bat '''
+						sam deploy ^
+							--template-file .aws-sam\\build\\template.yaml ^
+							--stack-name %STACK_NAME% ^
+							--region %AWS_REGION% ^
+							--capabilities CAPABILITY_IAM ^
+							--no-confirm-changeset
+					'''
+				}
+			}
+		}
 
         stage('Verify Deployment') {
             steps {
