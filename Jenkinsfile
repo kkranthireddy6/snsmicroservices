@@ -28,10 +28,6 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 bat '''
-                    where python
-                    python --version
-                    python -m pip --version
-
                     python -m pip install pytest bandit
 
                     python -m pip install -r lambdaservice1/requirements.txt
@@ -71,6 +67,7 @@ pipeline {
 							--stack-name %STACK_NAME% ^
 							--region %AWS_REGION% ^
 							--capabilities CAPABILITY_IAM ^
+                            --resolve-s3 ^
 							--no-confirm-changeset
 					'''
 				}
