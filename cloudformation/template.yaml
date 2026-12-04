@@ -16,8 +16,6 @@ Resources:
       Timeout: 30
       MemorySize: 256
       AutoPublishAlias: live
-      DeploymentPreference:
-        Type: Canary10Percent10Minutes
 
   Service2:
     Type: AWS::Serverless::Function
@@ -29,5 +27,3 @@ Resources:
       Timeout: 30
       MemorySize: 256
       AutoPublishAlias: live
-      DeploymentPreference:
-        Type: Canary10Percent10Minutes
