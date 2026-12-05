@@ -14,7 +14,7 @@ def lambda_handler(event, context):
         logger.info("Processing Service1 request")
 
         # Business logic
-        message = "Service1 executed successfully"
+        message = "Lambda Service1 executed successfully"
 
         logger.info("Service1 execution completed successfully")
 
